@@ -1,0 +1,41 @@
+### 1. 명소 게시글 등록 (드라이브)
+POST http://localhost:8080/api/posts
+Content-Type: application/json
+
+{
+  "title": "강릉 헌화로 해안 드라이브",
+  "region": "강원 강릉시",
+  "transportType": "DRIVE",
+  "content": "바다 바로 옆을 달리는 당일치기 드라이브 코스"
+}
+
+### 2. 명소 게시글 등록 (기차여행)
+POST http://localhost:8080/api/posts
+Content-Type: application/json
+
+{
+  "title": "전주 한옥마을 당일치기 KTX 코스",
+  "region": "전북 전주시",
+  "transportType": "TRAIN",
+  "content": "전주역에서 내려 한옥마을과 객리단길 맛집을 도는 뚜벅이 코스"
+}
+
+### 3. 전체 게시글 조회
+GET http://localhost:8080/api/posts
+
+### 4. 기차여행(TRAIN)만 필터링 조회
+GET http://localhost:8080/api/posts?type=TRAIN
+
+### 5. 1번 게시글 수정
+PUT http://localhost:8080/api/posts/1
+Content-Type: application/json
+
+{
+  "title": "강릉 헌화로 & 정동진 드라이브",
+  "region": "강원 강릉시",
+  "transportType": "DRIVE",
+  "content": "일출 보고 해안도로 달리는 코스로 수정"
+}
+
+### 6. 1번 게시글 삭제
+DELETE http://localhost:8080/api/posts/1

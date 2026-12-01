@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하루여행 | 당일치기 기차 & 드라이브 큐레이션</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --bg-color: #f3f5f9;
+        }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: #1f2937;
+        }
+        .hero-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2.2rem 0 2.6rem;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            box-shadow: 0 10px 25px rgba(30, 60, 114, 0.15);
+            margin-bottom: -1.5rem;
+        }
+        .glass-panel {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        }
+        .filter-pills .btn {
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.55rem 0.8rem;
+            border: none;
+            background-color: #eef2f6;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .filter-pills .btn.active {
+            background-color: #1e3c72;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.25);
+        }
+        .search-input {
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 0.65rem 1rem;
+            font-size: 0.92rem;
+            background-color: #f8fafc;
+        }
+        .search-input:focus {
+            background-color: #ffffff;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.12);
+        }
+        .spot-card {
+            cursor: pointer;
+            border-radius: 16px;
+            border: 1.5px solid transparent;
+            background: #ffffff;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .spot-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+        }
+        .spot-card.active {
+            border-color: #2a5298;
+            background: #f8faff;
+            box-shadow: 0 8px 20px rgba(42, 82, 152, 0.12);
+        }
+        .badge-train {
+            background-color: #e0e7ff;
+            color: #3730a3;
+            font-weight: 600;
+            padding: 0.4em 0.75em;
+            border-radius: 8px;
+        }
+        .badge-drive {
+            background-color: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+            padding: 0.4em 0.75em;
+            border-radius: 8px;
+        }
+        #map {
+            width: 100%;
+            height: 360px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        .content-box {
+            background-color: #f8fafc;
+            border-left: 4px solid #2a5298;
+            border-radius: 12px;
+            padding: 1.1rem 1.25rem;
+            line-height: 1.65;
+            color: #334155;
+        }
+        .review-item {
+            background-color: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #edf2f7;
+            transition: background-color 0.15s;
+        }
+        .review-item:hover {
+            background-color: #f1f5f9;
+        }
+        .custom-infowindow {
+            padding: 8px 14px;
+            font-family: 'Pretendard', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e3c72;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+<header class="hero-header">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-white text-primary fw-semibold mb-2 px-3 py-1 rounded-pill">ONE-DAY TRIP GUIDE</span>
+            <h2 class="fw-bold mb-1">🚄🚗 당일치기 기차 · 드라이브 명소</h2>
+            <p class="mb-0 opacity-75 small">가볍게 떠나는 국내 당일치기 코스를 지도와 방문자 후기로 한눈에 확인하세요</p>
+        </div>
+        <button class="btn btn-light text-primary fw-bold px-4 py-2 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#createModal">
+            + 새 명소 추천하기
+        </button>
+    </div>
+</header>
+
+<main class="container pb-5 pt-4">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-panel p-3 mb-3">
+                <div class="d-flex gap-2 filter-pills mb-3">
+                    <button type="button" class="btn flex-fill active" onclick="filterPosts(null, this)">전체 코스</button>
+                    <button type="button" class="btn flex-fill" onclick="filterPosts('TRAIN', this)">🚄 기차여행</button>
+                    <button type="button" class="btn flex-fill" onclick="filterPosts('DRIVE', this)">🚗 드라이브</button>
+                </div>
+                <input type="text" id="searchInput" class="form-control search-input" placeholder="🔍 지역명 또는 코스 제목 검색 (예: 강릉, 전주, KTX)" oninput="renderFilteredPosts()">
+            </div>
+
+            <div id="postList" class="d-flex flex-column gap-3"></div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-panel p-4">
+                <div class="position-relative mb-4">
+                    <div id="map"></div>
+                    <a id="kakaoRouteBtn" href="#" target="_blank" class="btn btn-dark btn-sm rounded-pill px-3 shadow position-absolute bottom-0 end-0 m-3 d-none" style="z-index: 10;">
+                        카카오맵 길찾기 ↗
+                    </a>
+                </div>
+
+                <div id="detailSection">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <span id="detailBadge" class="badge badge-train mb-2">이동수단</span>
+                            <h3 id="detailTitle" class="fw-bold mb-1">명소를 선택해주세요</h3>
+                            <p id="detailRegion" class="text-muted small mb-0">왼쪽 목록에서 여행지를 클릭하면 지도와 후기가 표시됩니다.</p>
+                        </div>
+                        <div id="actionBtns" class="d-flex gap-2 d-none">
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="openEditModal()">수정</button>
+                            <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="deleteCurrentPost()">삭제</button>
+                        </div>
+                    </div>
+
+                    <div id="detailContent" class="content-box mt-3">코스를 선택하면 상세 추천 이유가 표시됩니다.</div>
+
+                    <hr class="my-4 opacity-10">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">💬 방문자 한줄 후기 & 별점</h6>
+                        <span id="detailRatingSummary" class="small fw-semibold text-warning"></span>
+                    </div>
+
+                    <form id="reviewForm" class="row g-2 mb-3 d-none" onsubmit="submitReview(event)">
+                        <div class="col-sm-3">
+                            <select id="reviewRating" class="form-select rounded-3">
+                                <option value="5">★★★★★ 5.0</option>
+                                <option value="4">★★★★☆ 4.0</option>
+                                <option value="3">★★★☆☆ 3.0</option>
+                                <option value="2">★★☆☆☆ 2.0</option>
+                                <option value="1">★☆☆☆☆ 1.0</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-7">
+                            <input type="text" id="reviewComment" class="form-control rounded-3" placeholder="다녀온 소감이나 주차·맛집 꿀팁을 남겨주세요" required>
+                        </div>
+                        <div class="col-sm-2 d-grid">
+                            <button type="submit" class="btn btn-primary rounded-3 fw-semibold">등록</button>
+                        </div>
+                    </form>
+
+                    <div id="reviewList" class="d-flex flex-column gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content border-0 rounded-4 shadow" onsubmit="createPost(event)">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">✨ 새 당일치기 명소 등록</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body d-flex flex-column gap-3">
+                <div>
+                    <label class="form-label fw-semibold small">명소 / 코스 제목</label>
+                    <input type="text" id="postTitle" class="form-control rounded-3" placeholder="예: 여수 밤바다 KTX 당일치기" required>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small">지역 또는 핵심 장소 (카카오맵 검색 기준)</label>
+                    <input type="text" id="postRegion" class="form-control rounded-3" placeholder="예: 전남 여수시 오동도" required>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small">이동 수단</label>
+                    <select id="postType" class="form-select rounded-3">
+                        <option value="TRAIN">🚄 기차여행 (TRAIN)</option>
+                        <option value="DRIVE">🚗 드라이브 (DRIVE)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small">코스 설명 및 추천 이유</label>
+                    <textarea id="postContent" class="form-control rounded-3" rows="3" placeholder="추천 동선, 맛집, 소요 시간 등을 적어주세요" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">취소</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">등록하기</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content border-0 rounded-4 shadow" onsubmit="updatePost(event)">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">✏️ 명소 정보 수정</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body d-flex flex-column gap-3">
+                <div>
+                    <label class="form-label fw-semibold small">명소 / 코스 제목</label>
+                    <input type="text" id="editTitle" class="form-control rounded-3" required>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small">지역 또는 핵심 장소</label>
+                    <input type="text" id="editRegion" class="form-control rounded-3" required>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small">이동 수단</label>
+                    <select id="editType" class="form-select rounded-3">
+                        <option value="TRAIN">🚄 기차여행 (TRAIN)</option>
+                        <option value="DRIVE">🚗 드라이브 (DRIVE)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small">코스 설명 및 추천 이유</label>
+                    <textarea id="editContent" class="form-control rounded-3" rows="3" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">취소</button>
+                <button type="submit" class="btn btn-dark rounded-pill px-4 fw-semibold">수정 완료</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=bd3a3b03dd5f5dbca8abc5374419c059&libraries=services"></script>
+
+<script>
+    let allPosts = [];
+    let currentPost = null;
+    let currentFilter = null;
+    let map, marker, infowindow;
+
+    window.onload = function () {
+        initMap();
+        loadPosts();
+    };
+
+    function initMap() {
+        const container = document.getElementById('map');
+        const options = {
+            center: new kakao.maps.LatLng(36.3504, 127.3845),
+            level: 7
+        };
+        map = new kakao.maps.Map(container, options);
+        marker = new kakao.maps.Marker({ map: map });
+        infowindow = new kakao.maps.InfoWindow({ zIndex: 1 });
+    }
+
+    function moveMapToPlace(keyword, title, transportType) {
+        const ps = new kakao.maps.services.Places();
+        const geocoder = new kakao.maps.services.Geocoder();
+        const routeBtn = document.getElementById('kakaoRouteBtn');
+        const badgeText = transportType === 'TRAIN' ? '🚄 기차여행' : '🚗 드라이브';
+
+        const renderMarker = (lat, lng, placeName) => {
+            const coords = new kakao.maps.LatLng(lat, lng);
+            map.setLevel(5);
+            map.panTo(coords);
+            marker.setPosition(coords);
+            infowindow.setContent(`
+                <div class="custom-infowindow">
+                    <div style="font-size:11px;color:#64748b;margin-bottom:2px;">${badgeText}</div>
+                    <div>📍 ${title}</div>
+                </div>
+            `);
+            infowindow.open(map, marker);
+
+            routeBtn.href = `https://map.kakao.com/link/to/${encodeURIComponent(placeName)},${lat},${lng}`;
+            routeBtn.classList.remove('d-none');
+        };
+
+        ps.keywordSearch(keyword, function (data, status) {
+            if (status === kakao.maps.services.Status.OK && data.length > 0) {
+                renderMarker(data[0].y, data[0].x, data[0].place_name);
+            } else {
+                geocoder.addressSearch(keyword, function (addrData, addrStatus) {
+                    if (addrStatus === kakao.maps.services.Status.OK && addrData.length > 0) {
+                        renderMarker(addrData[0].y, addrData[0].x, title);
+                    } else {
+                        routeBtn.classList.add('d-none');
+                    }
+                });
+            }
+        });
+    }
+
+    async function loadPosts() {
+        const url = currentFilter ? `/api/posts?type=${currentFilter}` : '/api/posts';
+        const res = await fetch(url);
+        allPosts = await res.json();
+        renderFilteredPosts();
+    }
+
+    function renderFilteredPosts() {
+        const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+        const filtered = allPosts.filter(p =>
+            p.title.toLowerCase().includes(keyword) ||
+            p.region.toLowerCase().includes(keyword) ||
+            p.content.toLowerCase().includes(keyword)
+        );
+
+        const listEl = document.getElementById('postList');
+        listEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="glass-panel p-4 text-center text-muted small">검색 조건에 맞는 여행 코스가 없습니다.</div>';
+            return;
+        }
+
+        filtered.forEach((post, index) => {
+            const isTrain = post.transportType === 'TRAIN';
+            const badge = isTrain
+                ? '<span class="badge badge-train">🚄 기차여행</span>'
+                : '<span class="badge badge-drive">🚗 드라이브</span>';
+
+            const ratingText = post.reviewCount > 0
+                ? `<span class="text-warning fw-bold">★ ${post.averageRating.toFixed(1)}</span> <span class="text-muted">(${post.reviewCount})</span>`
+                : `<span class="text-muted">신규</span>`;
+
+            const isSelected = currentPost && post.id === currentPost.id;
+            const card = document.createElement('div');
+            card.className = `card spot-card ${isSelected ? 'active' : ''}`;
+            card.innerHTML = `
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            ${badge}
+                            <small class="ms-2">${ratingText}</small>
+                        </div>
+                        <small class="text-muted fw-medium">📍 ${post.region}</small>
+                    </div>
+                    <h6 class="card-title fw-bold mb-1 text-dark">${post.title}</h6>
+                    <p class="card-text text-muted small text-truncate mb-0">${post.content}</p>
+                </div>
+            `;
+            card.onclick = () => selectPost(post.id);
+            listEl.appendChild(card);
+
+            if (index === 0 && !currentPost) {
+                selectPost(post.id);
+            }
+        });
+    }
+
+    function filterPosts(type, btn) {
+        currentFilter = type;
+        currentPost = null;
+        document.querySelectorAll('.filter-pills .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadPosts();
+    }
+
+    async function selectPost(id) {
+        const res = await fetch(`/api/posts/${id}`);
+        currentPost = await res.json();
+
+        const isTrain = currentPost.transportType === 'TRAIN';
+        const badgeEl = document.getElementById('detailBadge');
+        badgeEl.className = `badge mb-2 ${isTrain ? 'badge-train' : 'badge-drive'}`;
+        badgeEl.innerText = isTrain ? '🚄 기차여행 코스' : '🚗 드라이브 코스';
+
+        const ratingBadge = currentPost.reviewCount > 0
+            ? `★ ${currentPost.averageRating.toFixed(1)} (${currentPost.reviewCount}개 후기)`
+            : '첫 후기를 남겨보세요';
+
+        document.getElementById('detailTitle').innerText = currentPost.title;
+        document.getElementById('detailRegion').innerText = `📍 ${currentPost.region}`;
+        document.getElementById('detailRatingSummary').innerText = ratingBadge;
+        document.getElementById('detailContent').innerText = currentPost.content;
+
+        document.getElementById('actionBtns').classList.remove('d-none');
+        document.getElementById('reviewForm').classList.remove('d-none');
+
+        moveMapToPlace(currentPost.region, currentPost.title, currentPost.transportType);
+        loadReviews(id);
+        renderFilteredPosts();
+    }
+
+    async function createPost(e) {
+        e.preventDefault();
+        const body = {
+            title: document.getElementById('postTitle').value,
+            region: document.getElementById('postRegion').value,
+            transportType: document.getElementById('postType').value,
+            content: document.getElementById('postContent').value
+        };
+
+        const res = await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        const newId = await res.json();
+        e.target.reset();
+        bootstrap.Modal.getInstance(document.getElementById('createModal')).hide();
+        await loadPosts();
+        selectPost(newId);
+    }
+
+    function openEditModal() {
+        if (!currentPost) return;
+        document.getElementById('editTitle').value = currentPost.title;
+        document.getElementById('editRegion').value = currentPost.region;
+        document.getElementById('editType').value = currentPost.transportType;
+        document.getElementById('editContent').value = currentPost.content;
+        new bootstrap.Modal(document.getElementById('editModal')).show();
+    }
+
+    async function updatePost(e) {
+        e.preventDefault();
+        if (!currentPost) return;
+
+        const body = {
+            title: document.getElementById('editTitle').value,
+            region: document.getElementById('editRegion').value,
+            transportType: document.getElementById('editType').value,
+            content: document.getElementById('editContent').value
+        };
+
+        await fetch(`/api/posts/${currentPost.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+        await loadPosts();
+        selectPost(currentPost.id);
+    }
+
+    async function deleteCurrentPost() {
+        if (!currentPost || !confirm('이 명소를 삭제할까요?')) return;
+        await fetch(`/api/posts/${currentPost.id}`, { method: 'DELETE' });
+        currentPost = null;
+        loadPosts();
+    }
+
+    async function loadReviews(postId) {
+        const res = await fetch(`/api/posts/${postId}/reviews`);
+        const reviews = await res.json();
+        const listEl = document.getElementById('reviewList');
+        listEl.innerHTML = reviews.length === 0
+            ? '<p class="text-muted small py-2">아직 등록된 후기가 없습니다. 첫 후기를 남겨보세요!</p>'
+            : '';
+
+        reviews.forEach(r => {
+            const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+            const item = document.createElement('div');
+            item.className = 'review-item p-3 d-flex justify-content-between align-items-center';
+            item.innerHTML = `
+                <div>
+                    <div class="text-warning fw-bold small mb-1">${stars}</div>
+                    <div class="small text-dark">${r.comment}</div>
+                </div>
+                <button class="btn btn-sm text-muted" title="후기 삭제" onclick="deleteReview(${r.id})">✕</button>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+
+    async function submitReview(e) {
+        e.preventDefault();
+        if (!currentPost) return;
+
+        const body = {
+            rating: parseInt(document.getElementById('reviewRating').value),
+            comment: document.getElementById('reviewComment').value
+        };
+
+        await fetch(`/api/posts/${currentPost.id}/reviews`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        document.getElementById('reviewComment').value = '';
+        await loadPosts();
+        await selectPost(currentPost.id);
+    }
+
+    async function deleteReview(reviewId) {
+        await fetch(`/api/reviews/${reviewId}`, { method: 'DELETE' });
+        await loadPosts();
+        await selectPost(currentPost.id);
+    }
+</script>
+</body>
+</html>
